@@ -4,7 +4,7 @@
 (async()=>{
  const status=document.getElementById('status');
  const photos=new URLSearchParams(location.search).get('view')==='photos';
- const code=location.hash.slice(1);
+ const code=new URLSearchParams(location.search).get('demo')||location.hash.slice(1);
  if(!/^[A-Za-z0-9_-]{22}$/.test(code)){status.textContent='Відкрийте повне посилання з повідомлення.';return;}
  try{
   const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
