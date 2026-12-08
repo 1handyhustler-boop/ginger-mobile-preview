@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Ginger Bakery · Приватний макет</title><style>body{font:16px system-ui;background:#f8f4e9;color:#39251c;margin:20px auto;padding:0 16px;max-width:600px}img{width:100%;display:block}figure{margin:24px 0}a{display:inline-block;color:#763a25;padding:10px 0}</style></head><body><p id="status">Відкриваємо макет Ginger Bakery…</p>
+<script>
+(async()=>{
+ const status=document.getElementById('status');
+ const photos=new URLSearchParams(location.search).get('view')==='photos';
+ const code=location.hash.slice(1);
+ if(!/^[A-Za-z0-9_-]{22}$/.test(code)){status.textContent='Відкрийте повне посилання з повідомлення.';return;}
+ try{
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
+  const r=await fetch(photos?'photos.bin':'site.bin'); if(!r.ok)throw Error();
+  const payload=new Uint8Array(await r.arrayBuffer());
+  const content=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},key,payload.slice(12)));
+  if(!photos){document.open();document.write(content);document.close();return;}
+  status.textContent='Три мобільні екрани Ginger Bakery';
+  for(const [i,file] of JSON.parse(content).entries()){
+    const fig=document.createElement('figure'),im=new Image(),a=document.createElement('a');
+    im.src=file.src;im.alt=['Обкладинка','Меню','Адреси'][i];
+    a.download=file.name;a.href=file.src;a.textContent='Завантажити · '+im.alt;
+    fig.append(im,a);document.body.append(fig);
+  }
+ }catch{status.textContent='Не вдалося відкрити макет. Перевірте посилання й оновіть сторінку.';}
+})();
+</script></body></html>
